@@ -30,7 +30,11 @@ class WoofsRepository(
     fun loadReceivedWoofs(): Completable =
         dataSource.getReceivedWoofs()
             .map { dtos -> dtos.map { receivedWoofMapper(it) } }
-            .doOnSuccess { received.onNext(it) }
+            .doOnSuccess { list ->
+                // Woofs answered before this load must also count as sent, so profiles agree with the inbox.
+                woofs.onNext(woofs.value!! + list.filter { it.woofedBack }.map { it.dog.id })
+                received.onNext(list)
+            }
             .ignoreElement()
 
     fun addWoof(dog: Dog): Completable {

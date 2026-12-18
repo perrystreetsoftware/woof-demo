@@ -36,7 +36,10 @@ public final class WoofsRepository {
         dataSource.getReceivedWoofs()
             .map { [receivedWoofMapper] dtos in dtos.map { receivedWoofMapper($0) } }
             .mapError { _ in WoofError.unavailable }
-            .handleEvents(receiveOutput: { [received] in received.send($0) })
+            .handleEvents(receiveOutput: { [received, woofs] list in
+                woofs.send(woofs.value.union(list.filter(\.woofedBack).map(\.dog.id)))
+                received.send(list)
+            })
             .map { _ in () }
             .eraseToAnyPublisher()
     }
