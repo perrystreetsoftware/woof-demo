@@ -70,6 +70,20 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "PresentationWoofsTests"
+               BuildableName = "PresentationWoofsTests"
+               BlueprintName = "PresentationWoofsTests"
+               ReferencedContainer = "container:SwiftPackages/Presentation/Woofs">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "PresentationAccountTests"
                BuildableName = "PresentationAccountTests"
                BlueprintName = "PresentationAccountTests"
@@ -126,6 +140,16 @@
                BuildableName = "PresentationFavoritesTests"
                BlueprintName = "PresentationFavoritesTests"
                ReferencedContainer = "container:SwiftPackages/Presentation/Favorites">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "PresentationWoofsTests"
+               BuildableName = "PresentationWoofsTests"
+               BlueprintName = "PresentationWoofsTests"
+               ReferencedContainer = "container:SwiftPackages/Presentation/Woofs">
             </BuildableReference>
          </TestableReference>
          <TestableReference

@@ -7,6 +7,7 @@ import com.perrystreet.woof.presentation.browse.di.BrowseDIModule
 import com.perrystreet.woof.presentation.home.di.HomeDIModule
 import com.perrystreet.woof.presentation.navigation.di.NavigationDIModule
 import com.perrystreet.woof.presentation.profile.di.ProfileDIModule
+import com.perrystreet.woof.presentation.woofs.di.WoofsDIModule
 import com.perrystreet.woof.repositories.di.RepositoriesDIModule
 import com.perrystreet.woof.usecase.di.UseCaseDIModule
 import org.koin.core.module.Module
@@ -24,5 +25,6 @@ object WoofKoinModules {
         FavoritesDIModule().module,
         AccountDIModule().module,
         HomeDIModule().module,
+        WoofsDIModule().module,
     )
 }

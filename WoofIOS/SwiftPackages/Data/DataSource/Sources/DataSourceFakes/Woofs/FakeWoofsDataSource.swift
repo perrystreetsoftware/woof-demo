@@ -10,6 +10,7 @@ public final class FakeWoofsDataSource: WoofsDataSourceImplementing {
     public private(set) var woofedDogIds: [Int] = []
     public var receivedWoofs: [ReceivedWoofDTO] = []
     public var sendWoofError: DataSourceError?
+    public var getReceivedWoofsError: DataSourceError?
 
     private let scheduler: SchedulerProviding
 
@@ -27,9 +28,14 @@ public final class FakeWoofsDataSource: WoofsDataSourceImplementing {
     }
 
     public func getReceivedWoofs() -> AnyPublisher<[ReceivedWoofDTO], DataSourceError> {
-        Just(receivedWoofs)
-            .setFailureType(to: DataSourceError.self)
-            .receive(on: scheduler.mainScheduler)
-            .eraseToAnyPublisher()
+        Deferred { [weak self] () -> AnyPublisher<[ReceivedWoofDTO], DataSourceError> in
+            guard let self else { return Empty().eraseToAnyPublisher() }
+            if let getReceivedWoofsError {
+                return Fail(error: getReceivedWoofsError).eraseToAnyPublisher()
+            }
+            return Just(receivedWoofs).setFailureType(to: DataSourceError.self).eraseToAnyPublisher()
+        }
+        .receive(on: scheduler.mainScheduler)
+        .eraseToAnyPublisher()
     }
 }
