@@ -12,6 +12,7 @@ public extension Container {
         self.autoregister(FavoritesRepository.self, initializer: FavoritesRepository.init).inObjectScope(.container)
         self.autoregister(MessagesRepository.self, initializer: MessagesRepository.init).inObjectScope(.container)
         self.autoregister(ModerationRepository.self, initializer: ModerationRepository.init).inObjectScope(.container)
+        self.autoregister(ReceivedWoofDTOToDomainMapper.self, initializer: ReceivedWoofDTOToDomainMapper.init).inObjectScope(.transient)
         self.autoregister(WoofsRepository.self, initializer: WoofsRepository.init).inObjectScope(.container)
         return self
     }

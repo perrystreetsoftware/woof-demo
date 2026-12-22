@@ -18,6 +18,7 @@ dependencies {
     implementation(projects.presentation.favorites)
     implementation(projects.presentation.account)
     implementation(projects.presentation.home)
+    implementation(projects.presentation.woofs)
 
     implementation(libs.rxjava)
     implementation(libs.rxandroid)
