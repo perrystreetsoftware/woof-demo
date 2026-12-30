@@ -116,6 +116,54 @@ final class ReceivedWoofsViewModelTest: QuickSpec {
                         expect(loadedCells().map(\.name)) == ["Dog 2", "Dog 1"]
                     }
                 }
+
+                And("A new dog woofs at me and I open the received woofs again") {
+                    justBeforeEach {
+                        WoofsDataSourceFactory(container).withReceivedWoof(dogId: 4, woofedAtMillis: 400)
+                        viewModel.onViewAppear()
+                        TimeAdvancingFactory(container).tick()
+                    }
+
+                    Then("The new woof is shown first") {
+                        expect(loadedCells().map(\.name)) == ["Dog 4", "Dog 2", "Dog 3", "Dog 1"]
+                    }
+                }
+
+                And("Refreshing fails while the woofs are shown") {
+                    justBeforeEach {
+                        WoofsDataSourceFactory(container).withReceivedWoofsError()
+                        viewModel.onViewAppear()
+                        TimeAdvancingFactory(container).tick()
+                    }
+
+                    Then("The woofs stay on screen and an error is emitted") {
+                        expect(loadedCells().map(\.name)) == ["Dog 2", "Dog 3", "Dog 1"]
+                        expect(viewModel.error) == .unavailable
+                    }
+                }
+            }
+
+            When("Only one dog woofed at me") {
+                beforeEach {
+                    WoofsDataSourceFactory(container).withReceivedWoof(dogId: 1, woofedAtMillis: 100)
+                }
+
+                justBeforeEach {
+                    viewModel.onViewAppear()
+                    TimeAdvancingFactory(container).tick()
+                }
+
+                And("I block that dog") {
+                    justBeforeEach {
+                        let dog = woofsRepository.receivedWoofs.record().lastValue().first!.dog
+                        moderationRepository.addBlock(dog: dog).pss_sink { _ in }.store(in: &cancellables)
+                        TimeAdvancingFactory(container).tick()
+                    }
+
+                    Then("The received woofs are empty") {
+                        expect(viewModel.state) == .empty
+                    }
+                }
             }
 
             When("Loading the received woofs fails") {
@@ -135,13 +183,14 @@ final class ReceivedWoofsViewModelTest: QuickSpec {
                 }
 
                 And("I retry after the problem is gone") {
-                    justBeforeEach {
+                    Then("The received woofs go from the error, through loading, to the woofs") {
+                        let recorder = viewModel.$state.record()
                         WoofsDataSourceFactory(container).withoutErrors()
                         viewModel.onRetryTap()
                         TimeAdvancingFactory(container).tick()
-                    }
 
-                    Then("The received woofs are shown") {
+                        let states = try! recorder.availableElements.get()
+                        expect(states) == [.error, .loading, .loaded(cells: loadedCells())]
                         expect(loadedCells().map(\.name)) == ["Dog 1"]
                     }
                 }

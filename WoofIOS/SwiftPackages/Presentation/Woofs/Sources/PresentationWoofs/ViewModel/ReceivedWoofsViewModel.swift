@@ -9,6 +9,7 @@ import Utils
 public final class ReceivedWoofsViewModel: StateDerivingViewModel<ReceivedWoofsViewModel.State, WoofError> {
     private let loadReceivedWoofsUseCase: LoadReceivedWoofsUseCase
     private let sendWoofUseCase: SendWoofUseCase
+    private let getReceivedWoofsUseCase: GetReceivedWoofsUseCase
     private let loadStatus: CurrentValueSubject<LoadStatus, Never>
 
     init(
@@ -20,20 +21,18 @@ public final class ReceivedWoofsViewModel: StateDerivingViewModel<ReceivedWoofsV
         let loadStatus = CurrentValueSubject<LoadStatus, Never>(.loading)
         self.loadReceivedWoofsUseCase = loadReceivedWoofsUseCase
         self.sendWoofUseCase = sendWoofUseCase
+        self.getReceivedWoofsUseCase = getReceivedWoofsUseCase
         self.loadStatus = loadStatus
-        // The repository starts with an empty list, so the load status decides whether an empty list means empty or still loading.
+        
         super.init(
             initialValue: .loading,
             source: Publishers.CombineLatest(loadStatus, getReceivedWoofsUseCase())
                 .map { status, woofs in
-                    switch status {
-                    case .loading: State.loading
-                    case .failed: State.error
-                    case .loaded:
-                        switch woofs.isEmpty {
-                        case true: State.empty
-                        case false: State.loaded(cells: woofs.map { cellMapper(woof: $0) })
-                        }
+                    switch (woofs.isEmpty, status) {
+                    case (false, _): State.loaded(cells: woofs.map { cellMapper(woof: $0) })
+                    case (true, .loading): State.loading
+                    case (true, .failed): State.error
+                    case (true, .loaded): State.empty
                     }
                 }
                 .removeDuplicates()
@@ -41,7 +40,7 @@ public final class ReceivedWoofsViewModel: StateDerivingViewModel<ReceivedWoofsV
         )
     }
 
-    public override func onFirstAppear() {
+    public override func onEveryAppear() {
         load()
     }
 
@@ -64,10 +63,26 @@ public final class ReceivedWoofsViewModel: StateDerivingViewModel<ReceivedWoofsV
     private func load() {
         loadStatus.send(.loading)
         loadReceivedWoofsUseCase()
-            .pss_sink { [loadStatus] result in
+            .pss_sink { [weak self] result in
+                guard let self else { return }
                 switch result {
                 case .success: loadStatus.send(.loaded)
-                case .failure: loadStatus.send(.failed)
+                case .failure(let error): onLoadError(error)
+                }
+            }
+            .store(in: &cancellables)
+    }
+
+    private func onLoadError(_ error: WoofError) {
+        getReceivedWoofsUseCase()
+            .first()
+            .pss_sink { [weak self] result in
+                guard let self, case .success(let woofs) = result else { return }
+                switch woofs.isEmpty {
+                case true: loadStatus.send(.failed)
+                case false:
+                    loadStatus.send(.loaded)
+                    emitError(error)
                 }
             }
             .store(in: &cancellables)
