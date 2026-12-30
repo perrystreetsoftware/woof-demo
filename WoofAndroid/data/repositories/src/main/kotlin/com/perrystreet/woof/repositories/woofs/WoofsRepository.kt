@@ -37,8 +37,9 @@ class WoofsRepository(
             .ignoreElement()
 
     fun addWoof(dog: Dog): Completable {
+        woofs.onNext(woofs.value!! + dog.id)
         val stream = dataSource.sendWoof(dog.id)
-            .doOnComplete { woofs.onNext(woofs.value!! + dog.id) }
+            .doOnError { woofs.onNext(woofs.value!! - dog.id) }
             .cache()
         disposables += stream.subscribe({}, {})
         return stream

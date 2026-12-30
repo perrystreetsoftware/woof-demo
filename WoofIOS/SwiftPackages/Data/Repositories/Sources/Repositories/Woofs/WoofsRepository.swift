@@ -47,7 +47,16 @@ public final class WoofsRepository {
     public func addWoof(dog: Dog) -> AnyPublisher<Void, WoofError> {
         let publisher = dataSource.sendWoof(dogId: dog.id)
             .mapError { _ in WoofError.unavailable }
-            .handleEvents(receiveOutput: { [woofs] in woofs.send(woofs.value.union([dog.id])) })
+            .handleEvents(
+                receiveSubscription: { [woofs] _ in
+                    woofs.send(woofs.value.union([dog.id]))
+                },
+                receiveCompletion: { [woofs] completion in
+                    if case .failure = completion {
+                        woofs.send(woofs.value.subtracting([dog.id]))
+                    }
+                }
+            )
             .share()
 
         publisher.pss_sink { _ in }.store(in: &cancellables)
