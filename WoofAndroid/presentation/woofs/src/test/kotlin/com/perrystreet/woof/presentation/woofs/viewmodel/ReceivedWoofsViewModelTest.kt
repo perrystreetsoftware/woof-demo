@@ -103,6 +103,52 @@ class ReceivedWoofsViewModelTest : ViewModelBehaviorSpec() {
                         loadedCells().map { it.name } shouldBeEqualTo listOf("Dog 2", "Dog 1")
                     }
                 }
+
+                And("A new dog woofs at me and I open the received woofs again") {
+                    beforeEach {
+                        WoofsDataSourceFactory().withReceivedWoof(dogId = 4, woofedAtMillis = 400)
+                        viewModel.onViewAppear()
+                        TimeAdvancingFactory().tick()
+                    }
+
+                    Then("The new woof is shown first") {
+                        loadedCells().map { it.name } shouldBeEqualTo listOf("Dog 4", "Dog 2", "Dog 3", "Dog 1")
+                    }
+                }
+
+                And("Refreshing fails while the woofs are shown") {
+                    beforeEach {
+                        WoofsDataSourceFactory().withReceivedWoofsError()
+                        viewModel.onViewAppear()
+                        TimeAdvancingFactory().tick()
+                    }
+
+                    Then("The woofs stay on screen and an error is emitted") {
+                        loadedCells().map { it.name } shouldBeEqualTo listOf("Dog 2", "Dog 3", "Dog 1")
+                        viewModel.error.test().lastValue().isPresent shouldBeEqualTo true
+                    }
+                }
+            }
+
+            When("Only one dog woofed at me") {
+                WoofsDataSourceFactory().withReceivedWoof(dogId = 1, woofedAtMillis = 100)
+
+                beforeEach {
+                    viewModel.onViewAppear()
+                    TimeAdvancingFactory().tick()
+                }
+
+                And("I block that dog") {
+                    beforeEach {
+                        val dog = woofsRepository.receivedWoofs.test().lastValue().first().dog
+                        moderationRepository.addBlock(dog)
+                        TimeAdvancingFactory().tick()
+                    }
+
+                    Then("The received woofs are empty") {
+                        viewModel.state.test().lastValue() shouldBeEqualTo State.Empty
+                    }
+                }
             }
 
             When("Loading the received woofs fails") {
@@ -120,13 +166,13 @@ class ReceivedWoofsViewModelTest : ViewModelBehaviorSpec() {
                 }
 
                 And("I retry after the problem is gone") {
-                    beforeEach {
+                    Then("The received woofs go from the error, through loading, to the woofs") {
+                        val states = viewModel.state.test()
                         WoofsDataSourceFactory().withoutErrors()
                         viewModel.onRetryTap()
                         TimeAdvancingFactory().tick()
-                    }
 
-                    Then("The received woofs are shown") {
+                        states.values() shouldBeEqualTo listOf(State.Error, State.Loading, State.Loaded(cells = loadedCells()))
                         loadedCells().map { it.name } shouldBeEqualTo listOf("Dog 1")
                     }
                 }
