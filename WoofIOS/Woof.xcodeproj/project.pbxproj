@@ -16,6 +16,7 @@
 		2AE079E6369479DDDC26AAAB /* PresentationBrowse in Frameworks */ = {isa = PBXBuildFile; productRef = 3EC00F5E419E2C1BF6354DE2 /* PresentationBrowse */; };
 		E20E148E365F29672CE73176 /* PresentationProfile in Frameworks */ = {isa = PBXBuildFile; productRef = 79689E0ECEA2634A8C2366F4 /* PresentationProfile */; };
 		2E5F39E3E0C4F002E8973EDB /* PresentationFavorites in Frameworks */ = {isa = PBXBuildFile; productRef = FB1AF134E1609D736868DF6F /* PresentationFavorites */; };
+		8349F2CBA135EDF6F33FED14 /* PresentationWoofs in Frameworks */ = {isa = PBXBuildFile; productRef = AE665C156F1DADB79A7DF883 /* PresentationWoofs */; };
 		E10F57972A3CD0DE585A3A66 /* PresentationAccount in Frameworks */ = {isa = PBXBuildFile; productRef = 8E6ECB860A117F5FB6764D2D /* PresentationAccount */; };
 		DC4E99F1518BBE47DCD4AAA2 /* PresentationHome in Frameworks */ = {isa = PBXBuildFile; productRef = 1ED79F29B3643FC58B3B68F0 /* PresentationHome */; };
 		1713454765F705454182A44F /* Swinject in Frameworks */ = {isa = PBXBuildFile; productRef = D3E7458A0A4C41C8953D6989 /* Swinject */; };
@@ -47,6 +48,7 @@
 				2AE079E6369479DDDC26AAAB /* PresentationBrowse in Frameworks */,
 				E20E148E365F29672CE73176 /* PresentationProfile in Frameworks */,
 				2E5F39E3E0C4F002E8973EDB /* PresentationFavorites in Frameworks */,
+				8349F2CBA135EDF6F33FED14 /* PresentationWoofs in Frameworks */,
 				E10F57972A3CD0DE585A3A66 /* PresentationAccount in Frameworks */,
 				DC4E99F1518BBE47DCD4AAA2 /* PresentationHome in Frameworks */,
 				1713454765F705454182A44F /* Swinject in Frameworks */,
@@ -101,6 +103,7 @@
 				3EC00F5E419E2C1BF6354DE2 /* PresentationBrowse */,
 				79689E0ECEA2634A8C2366F4 /* PresentationProfile */,
 				FB1AF134E1609D736868DF6F /* PresentationFavorites */,
+				AE665C156F1DADB79A7DF883 /* PresentationWoofs */,
 				8E6ECB860A117F5FB6764D2D /* PresentationAccount */,
 				1ED79F29B3643FC58B3B68F0 /* PresentationHome */,
 				D3E7458A0A4C41C8953D6989 /* Swinject */,
@@ -393,6 +396,10 @@
 		FB1AF134E1609D736868DF6F /* PresentationFavorites */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = PresentationFavorites;
+		};
+		AE665C156F1DADB79A7DF883 /* PresentationWoofs */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PresentationWoofs;
 		};
 		8E6ECB860A117F5FB6764D2D /* PresentationAccount */ = {
 			isa = XCSwiftPackageProductDependency;

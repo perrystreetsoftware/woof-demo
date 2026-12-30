@@ -5,6 +5,7 @@ import PresentationBrowse
 import PresentationHome
 import PresentationNavigation
 import PresentationProfile
+import PresentationWoofs
 import Repositories
 import Swinject
 import UseCase
@@ -23,6 +24,7 @@ extension Container {
             .injectPresentationFavoritesGenerated()
             .injectPresentationAccountGenerated()
             .injectPresentationHomeGenerated()
+            .injectPresentationWoofsGenerated()
             .injectRouterEntries()
     }
 

@@ -53,6 +53,9 @@
          location = "group:Presentation/Favorites">
       </FileRef>
       <FileRef
+         location = "group:Presentation/Woofs">
+      </FileRef>
+      <FileRef
          location = "group:Presentation/Account">
       </FileRef>
       <FileRef

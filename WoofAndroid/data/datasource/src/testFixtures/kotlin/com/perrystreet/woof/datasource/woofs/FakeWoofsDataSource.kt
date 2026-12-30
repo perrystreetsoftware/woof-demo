@@ -9,11 +9,13 @@ class FakeWoofsDataSource : IWoofsDataSource {
     val woofedDogIds = mutableListOf<Long>()
     val receivedWoofs = mutableListOf<ReceivedWoofDTO>()
     var sendWoofError: Throwable? = null
+    var getReceivedWoofsError: Throwable? = null
 
     override fun sendWoof(dogId: Long): Completable =
         sendWoofError?.let { Completable.error(it) }
             ?: Completable.fromAction { woofedDogIds.add(dogId) }
 
     override fun getReceivedWoofs(): Single<List<ReceivedWoofDTO>> =
-        Single.fromCallable { receivedWoofs.toList() }
+        getReceivedWoofsError?.let { Single.error(it) }
+            ?: Single.fromCallable { receivedWoofs.toList() }
 }

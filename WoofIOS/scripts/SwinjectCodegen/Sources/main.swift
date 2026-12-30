@@ -26,6 +26,7 @@ writeLayer(packageName: "Presentation/Profile", layerName: "PresentationProfile"
 writeLayer(packageName: "Presentation/Favorites", layerName: "PresentationFavorites")
 writeLayer(packageName: "Presentation/Account", layerName: "PresentationAccount")
 writeLayer(packageName: "Presentation/Home", layerName: "PresentationHome", additionalImports: ["PresentationNavigation"])
+writeLayer(packageName: "Presentation/Woofs", layerName: "PresentationWoofs")
 
 for file: String in generatedFilePaths {
     runSwiftFormat(on: file)
